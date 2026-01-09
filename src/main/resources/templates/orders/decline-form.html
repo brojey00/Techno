@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Decline Order #' + ${order.id} + ' - AudioIT'">Decline Order - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/orders/admin/pending}">← Back to Pending Orders</a>
+        </div>
+
+        <div class="form-container">
+            <h1 th:text="'Decline Order #' + ${order.id}">Decline Order</h1>
+
+            <!-- Order Summary -->
+            <div class="order-summary-card">
+                <div class="order-product horizontal">
+                    <img th:src="${order.product.image}" th:alt="${order.product.name}" class="product-image-small">
+                    <div class="product-info">
+                        <h4 th:text="${order.product.name}">Product Name</h4>
+                        <p th:text="'Quantity: ' + ${order.quantity}">Quantity: 1</p>
+                        <p th:text="'Total: $' + (${order.product.price} * ${order.quantity})">Total: $0</p>
+                    </div>
+                </div>
+                <div class="customer-info">
+                    <p><strong>Customer:</strong> <span th:text="${order.user.username}">username</span></p>
+                    <p><strong>Location:</strong> <span th:text="${order.location}">location</span></p>
+                    <p><strong>Phone:</strong> <span th:text="${order.phoneNumber}">phone</span></p>
+                </div>
+            </div>
+
+            <form th:action="@{/orders/{id}/decline(id=${order.id})}" method="post" class="form">
+                <div class="form-group">
+                    <label for="reason">Reason for Declining *</label>
+                    <textarea id="reason" name="reason" rows="4" required
+                        placeholder="Provide a reason for declining this order (this will be visible to the customer)"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">
+                        ✗ Confirm Decline
+                    </button>
+                    <a th:href="@{/orders/admin/pending}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

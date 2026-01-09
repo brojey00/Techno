@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.id != null && category.id != 0} ? 'Edit Category - AudioIT' : 'New Category - AudioIT'">
+        Category Form - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/categories}">← Back to Categories</a>
+        </div>
+
+        <div class="form-container">
+            <h1 th:text="${category.id != null && category.id != 0} ? 'Edit Category' : 'Add New Category'">Category
+                Form</h1>
+
+            <form
+                th:action="${category.id != null && category.id != 0} ? @{/categories/{id}/update(id=${category.id})} : @{/categories}"
+                method="post" class="form">
+
+                <div class="form-group">
+                    <label for="name">Category Name *</label>
+                    <input type="text" id="name" name="name" th:value="${category.name}" required
+                        placeholder="Enter category name">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span
+                            th:text="${category.id != null && category.id != 0} ? 'Update Category' : 'Create Category'">Save</span>
+                    </button>
+                    <a th:href="@{/categories}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

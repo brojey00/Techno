@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="page-header">
+            <h1>Products</h1>
+            <a th:href="@{/products/new}" class="btn btn-primary" th:if="${session.isAdmin}">+ Add Product</a>
+        </div>
+
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <form th:action="@{/products}" method="get" class="filter-form">
+
+
+                <div class="filter-group">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" name="categoryId">
+                        <option value="">All Categories</option>
+                        <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"
+                            th:selected="${category.id == selectedCategoryId}">
+                        </option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="maxPrice">Max Price</label>
+                    <input type="number" id="maxPrice" name="maxPrice" th:value="${maxPrice}"
+                        placeholder="Max price...">
+                </div>
+                <button type="submit" class="btn btn-secondary">Filter</button>
+                <a th:href="@{/products}" class="btn btn-outline">Clear</a>
+            </form>
+        </section>
+
+        <!-- Products Grid -->
+        <section class="products-section">
+            <div th:if="${#lists.isEmpty(products)}">
+                <div th:replace="~{fragments/layout :: empty-state}"></div>
+            </div>
+
+            <div class="products-grid" th:unless="${#lists.isEmpty(products)}">
+                <div th:each="product : ${products}" class="product-card">
+                    <img th:src="${product.image}" th:alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3 th:text="${product.name}">Product Name</h3>
+                        <p class="product-category" th:text="${product.category.name}">Category</p>
+                        <p class="product-price" th:text="'$' + ${product.price}">$0.00</p>
+                        <p class="product-stock" th:classappend="${product.stock <= 5 ? 'low-stock' : ''}">
+                            <span th:if="${product.stock > 0}" th:text="'In Stock: ' + ${product.stock}">In Stock</span>
+                            <span th:unless="${product.stock > 0}" class="out-of-stock">Out of Stock</span>
+                        </p>
+                        <div class="product-actions">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-secondary">View</a>
+                            <a th:href="@{/products/{id}/edit(id=${product.id})}" class="btn btn-outline"
+                                th:if="${session.isAdmin}">Edit</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

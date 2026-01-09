@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="page-header">
+            <h1>Categories</h1>
+            <a th:href="@{/categories/new}" class="btn btn-primary" th:if="${session.isAdmin}">+ Add Category</a>
+        </div>
+
+        <!-- Categories Grid -->
+        <section class="categories-section">
+            <div th:if="${#lists.isEmpty(categories)}">
+                <div th:replace="~{fragments/layout :: empty-state}"></div>
+            </div>
+
+            <div class="categories-grid" th:unless="${#lists.isEmpty(categories)}">
+                <div th:each="category : ${categories}" class="category-card">
+                    <a th:href="@{/categories/{id}(id=${category.id})}">
+                        <h3 th:text="${category.name}">Category Name</h3>
+                        <p class="product-count" th:text="${#lists.size(category.products)} + ' products'">0 products
+                        </p>
+                    </a>
+                    <div class="category-actions" th:if="${session.isAdmin}">
+                        <a th:href="@{/categories/{id}/edit(id=${category.id})}" class="btn btn-outline btn-sm">Edit</a>
+                        <form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post"
+                            class="inline-form"
+                            onsubmit="return confirm('Are you sure? This will also delete all products in this category.');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

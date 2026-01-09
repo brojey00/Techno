@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Order Management - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="page-header">
+            <h1> Order Management</h1>
+        </div>
+
+        <!-- Status Filter -->
+        <section class="filter-section">
+            <div class="status-tabs">
+                <a th:href="@{/orders/admin/pending}" class="status-tab"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'PENDING'} ? 'active' : ''">
+                    Pending
+                </a>
+                <a th:href="@{/orders/admin(status='ACCEPTED')}" class="status-tab"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'ACCEPTED'} ? 'active' : ''">
+                    Accepted
+                </a>
+                <a th:href="@{/orders/admin(status='CANCELLED')}" class="status-tab"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'CANCELLED'} ? 'active' : ''">
+                    Cancelled
+                </a>
+            </div>
+        </section>
+
+        <!-- Orders List -->
+        <section class="orders-section admin-orders">
+            <div th:if="${#lists.isEmpty(orders)}">
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>No orders found</h3>
+                    <p
+                        th:text="${selectedStatus != null} ? 'No ' + ${selectedStatus} + ' orders at the moment.' : 'No pending orders at the moment.'">
+                        No orders</p>
+                </div>
+            </div>
+
+            <div class="orders-table-container" th:unless="${#lists.isEmpty(orders)}">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                            <th>Location</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td th:text="'#' + ${order.id}">#123</td>
+                            <td>
+                                <div class="customer-info">
+                                    <span th:text="${order.user.username}">username</span>
+                                    <small th:text="${order.phoneNumber}">phone</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="product-mini">
+                                    <img th:src="${order.product.image}" th:alt="${order.product.name}"
+                                        class="product-thumb">
+                                    <span th:text="${order.product.name}">Product</span>
+                                </div>
+                            </td>
+                            <td th:text="${order.quantity}">1</td>
+                            <td th:text="'$' + (${order.product.price} * ${order.quantity})">$0</td>
+                            <td>
+                                <span th:text="${#strings.abbreviate(order.location, 30)}"
+                                    th:title="${order.location}">Location</span>
+                            </td>
+                            <td th:text="${#temporals.format(order.createdAt, 'MMM dd, HH:mm')}">Date</td>
+                            <td>
+                                <span class="status-badge" th:classappend="${order.status.name().toLowerCase()}"
+                                    th:text="${order.status}">STATUS</span>
+                            </td>
+                            <td class="actions-cell">
+                                <div th:if="${order.status.name() == 'PENDING'}" class="action-buttons">
+                                    <form th:action="@{/orders/{id}/accept(id=${order.id})}" method="post"
+                                        class="inline-form">
+                                        <button type="submit" class="btn btn-success btn-sm">✓ Accept</button>
+                                    </form>
+                                    <a th:href="@{/orders/{id}/decline(id=${order.id})}" class="btn btn-danger btn-sm">✗
+                                        Decline</a>
+                                </div>
+                                <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline btn-sm">View</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

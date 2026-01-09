@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.name} + ' - AudioIT'">Category - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/categories}">← Back to Categories</a>
+        </div>
+
+        <div class="page-header">
+            <h1 th:text="${category.name}">Category Name</h1>
+            <div class="header-actions" th:if="${session.isAdmin}">
+                <a th:href="@{/categories/{id}/edit(id=${category.id})}" class="btn btn-secondary">Edit Category</a>
+            </div>
+        </div>
+
+        <!-- Products in this Category -->
+        <section class="products-section">
+            <h2>Products in this Category</h2>
+
+            <div th:if="${#lists.isEmpty(category.products)}">
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>No products yet</h3>
+                    <p>There are no products in this category.</p>
+                    <a th:href="@{/products/new}" class="btn btn-primary" th:if="${session.isAdmin}">Add Product</a>
+                </div>
+            </div>
+
+            <div class="products-grid" th:unless="${#lists.isEmpty(category.products)}">
+                <div th:each="product : ${category.products}" class="product-card">
+                    <img th:src="${product.image}" th:alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3 th:text="${product.name}">Product Name</h3>
+                        <p class="product-price" th:text="'$' + ${product.price}">$0.00</p>
+                        <p class="product-stock" th:classappend="${product.stock <= 5 ? 'low-stock' : ''}">
+                            <span th:if="${product.stock > 0}" th:text="'In Stock: ' + ${product.stock}">In Stock</span>
+                            <span th:unless="${product.stock > 0}" class="out-of-stock">Out of Stock</span>
+                        </p>
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-secondary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - AudioIT'">Product - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/products}">← Back to Products</a>
+        </div>
+
+        <!-- Product Page Wrapper - Enables side-by-side layout when ordering -->
+        <div class="product-page-wrapper" id="productPageWrapper">
+            <!-- Left Side: Product Details -->
+            <div class="product-detail-section" id="productDetailSection">
+                <div class="product-detail">
+                    <div class="product-image-container">
+                        <img th:src="${product.image}" th:alt="${product.name}" class="product-image-large">
+                    </div>
+
+                    <div class="product-info-detail">
+                        <span class="product-category-badge" th:text="${product.category.name}">Category</span>
+                        <h1 th:text="${product.name}">Product Name</h1>
+                        <p class="product-description" th:text="${product.description}">Product description goes here...
+                        </p>
+
+                        <div class="product-meta">
+                            <p class="product-price-large" th:text="'$' + ${product.price}">$0.00</p>
+                            <p class="product-stock" th:classappend="${product.stock <= 5 ? 'low-stock' : ''}">
+                                <span th:if="${product.stock > 0}" th:text="'In Stock: ' + ${product.stock}">In
+                                    Stock</span>
+                                <span th:unless="${product.stock > 0}" class="out-of-stock">Out of Stock</span>
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons - Only for logged in customers -->
+                        <div th:if="${session.userId != null && !session.isAdmin}" class="product-actions-detail">
+                            <!-- Add to Wishlist Button -->
+                            <form th:action="@{/saved-products/add}" method="post" class="inline-form">
+                                <input type="hidden" name="userId" th:value="${session.userId}">
+                                <input type="hidden" name="productId" th:value="${product.id}">
+                                <input type="hidden" name="returnUrl" th:value="'/products/' + ${product.id}">
+                                <button type="submit" class="btn btn-outline">
+                                    Add to Wishlist
+                                </button>
+                            </form>
+
+                            <!-- Order Now Button - Only show if product is in stock -->
+                            <button th:if="${product.stock > 0}" type="button" class="btn btn-primary" id="orderNowBtn"
+                                onclick="toggleOrderForm()">
+                                Order Now
+                            </button>
+                        </div>
+
+                        <!-- Login prompt for non-logged users -->
+                        <div th:if="${session.userId == null}" class="login-prompt">
+                            <p>Please <a th:href="@{/login}">login</a> or <a th:href="@{/register}">register</a> to
+                                order this
+                                product or add to wishlist.</p>
+                        </div>
+
+                        <!-- Out of stock message -->
+                        <div th:if="${session.userId != null && !session.isAdmin && product.stock <= 0}"
+                            class="out-of-stock-message">
+                            <p>This product is currently out of stock. Please check back later.</p>
+                        </div>
+
+                        <!-- Admin Actions -->
+                        <div class="admin-actions" th:if="${session.isAdmin}">
+                            <h4>Admin Actions</h4>
+                            <a th:href="@{/products/{id}/edit(id=${product.id})}" class="btn btn-secondary">Edit
+                                Product</a>
+                            <form th:action="@{/products/{id}/delete(id=${product.id})}" method="post"
+                                class="inline-form"
+                                onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                <button type="submit" class="btn btn-danger">Delete Product</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Order Form Panel (Hidden by default) -->
+            <div th:if="${session.userId != null && !session.isAdmin && product.stock > 0}" class="order-form-panel"
+                id="orderFormPanel">
+                <div class="order-form-card">
+                    <div class="order-form-header">
+                        <h3>🛒 Order Details</h3>
+                        <button type="button" class="close-order-btn" onclick="toggleOrderForm()" title="Close">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="order-product-summary">
+                        <img th:src="${product.image}" th:alt="${product.name}" class="order-product-image">
+                        <div class="order-product-info">
+                            <h4 th:text="${product.name}">Product Name</h4>
+                            <p class="order-product-price" th:text="'$' + ${product.price} + ' each'">$0.00 each</p>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/orders}" method="post" class="order-form">
+                        <input type="hidden" name="userId" th:value="${session.userId}">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+
+                        <div class="form-group">
+                            <label for="quantity">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" value="1" required min="1"
+                                th:max="${product.stock}">
+                            <small class="form-hint" th:text="'Maximum available: ' + ${product.stock}">Maximum:
+                                0</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phoneNumber">Phone Number *</label>
+                            <input type="tel" id="phoneNumber" name="phoneNumber" required placeholder="+1234567890">
+                            <small class="form-hint">We'll call this number for delivery</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Delivery Address *</label>
+                            <textarea id="location" name="location" rows="3" required
+                                placeholder="Enter your complete delivery address"></textarea>
+                        </div>
+
+                        <div class="order-total-section">
+                            <div class="order-total-row">
+                                <span>Subtotal:</span>
+                                <span id="orderSubtotal" th:text="'$' + ${product.price}">$0.00</span>
+                            </div>
+                            <div class="order-total-row total">
+                                <span>Total:</span>
+                                <span id="orderTotal" th:text="'$' + ${product.price}">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="order-form-actions">
+                            <button type="submit" class="btn btn-primary btn-large btn-full">
+                                ✓ Confirm Order
+                            </button>
+                            <button type="button" class="btn btn-outline btn-full" onclick="toggleOrderForm()">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script th:inline="javascript">
+        // Update total price based on quantity
+        const pricePerUnit = /*[[${product.price}]]*/ 0;
+        const quantityInput = document.getElementById('quantity');
+        const orderTotalEl = document.getElementById('orderTotal');
+        const orderSubtotalEl = document.getElementById('orderSubtotal');
+
+        if (quantityInput && orderTotalEl) {
+            quantityInput.addEventListener('input', function () {
+                const quantity = parseInt(this.value) || 1;
+                const total = pricePerUnit * quantity;
+                orderTotalEl.textContent = '$' + total.toFixed(2);
+                if (orderSubtotalEl) {
+                    orderSubtotalEl.textContent = '$' + total.toFixed(2);
+                }
+            });
+        }
+
+        // Toggle order form visibility with side-by-side layout
+        function toggleOrderForm() {
+            const wrapper = document.getElementById('productPageWrapper');
+            const orderPanel = document.getElementById('orderFormPanel');
+            const orderBtn = document.getElementById('orderNowBtn');
+
+            if (wrapper && orderPanel) {
+                const isOpen = wrapper.classList.contains('order-mode');
+
+                if (!isOpen) {
+                    // Open order panel
+                    wrapper.classList.add('order-mode');
+                    if (orderBtn) orderBtn.style.display = 'none';
+                    // Focus on quantity input after transition
+                    setTimeout(() => {
+                        const qtyInput = document.getElementById('quantity');
+                        if (qtyInput) qtyInput.focus();
+                    }, 350);
+                } else {
+                    // Close order panel
+                    wrapper.classList.remove('order-mode');
+                    if (orderBtn) orderBtn.style.display = 'inline-flex';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.id != null && product.id != 0} ? 'Edit Product - AudioIT' : 'New Product - AudioIT'">
+        Product Form - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/products}">← Back to Products</a>
+        </div>
+
+        <div class="form-container">
+            <h1 th:text="${product.id != null && product.id != 0} ? '✏️ Edit Product' : '➕ Add New Product'">Product
+                Form
+            </h1>
+
+            <form
+                th:action="${product.id != null && product.id != 0} ? @{/products/{id}/update(id=${product.id})} : @{/products}"
+                method="post" enctype="multipart/form-data" class="form">
+
+                <div class="form-group">
+                    <label for="name">Product Name *</label>
+                    <input type="text" id="name" name="name" th:value="${product.name}" required
+                        placeholder="Enter product name">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Enter product description"
+                        th:text="${product.description}"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price">Price ($) *</label>
+                        <input type="number" id="price" name="price" th:value="${product.price}" required min="0"
+                            placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stock">Stock *</label>
+                        <input type="number" id="stock" name="stock" th:value="${product.stock}" required min="0"
+                            placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryId">Category *</label>
+                    <select id="categoryId" name="categoryId" required>
+                        <option value="">Select a category</option>
+                        <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"
+                            th:selected="${product.category != null && product.category.id == category.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageFile">Product Image</label>
+                    <div class="file-upload-container">
+                        <input type="file" id="imageFile" name="imageFile" accept="image/*"
+                            onchange="previewImage(this)">
+                        <small class="form-hint">Supported formats: JPG, PNG, GIF. Max size: 5MB</small>
+                    </div>
+
+                    <!-- Current image preview (for edit mode) -->
+                    <div th:if="${product.image != null && product.image != ''}" class="current-image-preview">
+                        <p class="preview-label">Current Image:</p>
+                        <img th:src="${product.image}" alt="Current product image" class="image-preview">
+                    </div>
+
+                    <!-- New image preview -->
+                    <div id="newImagePreview" class="new-image-preview" style="display: none;">
+                        <p class="preview-label">New Image Preview:</p>
+                        <img id="previewImg" src="" alt="New image preview" class="image-preview">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span
+                            th:text="${product.id != null && product.id != 0} ? '💾 Update Product' : '✨ Create Product'">Save</span>
+                    </button>
+                    <a th:href="@{/products}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('newImagePreview');
+            const previewImg = document.getElementById('previewImg');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Order #' + ${order.id} + ' - AudioIT'">Order Details - AudioIT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <!-- Alerts -->
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/orders/my-orders(userId=${order.user.id})}">← Back to My Orders</a>
+        </div>
+
+        <div class="order-detail">
+            <div class="order-header-detail">
+                <h1 th:text="'Order #' + ${order.id}">Order #123</h1>
+                <div class="order-status-badge" th:classappend="${order.status.name().toLowerCase()}">
+                    <span th:text="${order.status}">PENDING</span>
+                </div>
+            </div>
+
+            <div class="order-info-grid">
+                <!-- Order Timeline -->
+                <div class="order-timeline">
+                    <h3>Order Timeline</h3>
+                    <div class="timeline">
+                        <div class="timeline-item active">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Order Placed</strong>
+                                <span th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item" th:classappend="${order.status.name() != 'PENDING'} ? 'active' : ''">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong
+                                    th:text="${order.status.name() == 'ACCEPTED'} ? 'Order Accepted' : (${order.status.name() == 'CANCELLED'} ? 'Order Cancelled' : 'Processing')">Processing</strong>
+                                <span th:if="${order.updatedAt != order.createdAt}"
+                                    th:text="${#temporals.format(order.updatedAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Info -->
+                <div class="order-delivery-info">
+                    <h3>Delivery Information</h3>
+                    <div class="info-card">
+                        <p><strong> Location:</strong></p>
+                        <p th:text="${order.location}">Address</p>
+                        <p><strong> Phone:</strong></p>
+                        <p th:text="${order.phoneNumber}">+1234567890</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="order-product-detail">
+                <h3>Product</h3>
+                <div class="product-card horizontal">
+                    <img th:src="${order.product.image}" th:alt="${order.product.name}" class="product-image">
+                    <div class="product-info">
+                        <h4 th:text="${order.product.name}">Product Name</h4>
+                        <p class="product-category" th:text="${order.product.category.name}">Category</p>
+                        <p><strong>Quantity:</strong> <span th:text="${order.quantity}">1</span></p>
+                        <p><strong>Unit Price:</strong> <span th:text="'$' + ${order.product.price}">$0.00</span></p>
+                        <p class="order-total"><strong>Total:</strong> <span
+                                th:text="'$' + (${order.product.price} * ${order.quantity})">$0.00</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Comment -->
+            <div class="order-comment-detail" th:if="${order.adminComment}">
+                <h3>Admin Comment</h3>
+                <div class="comment-box">
+                    <p th:text="${order.adminComment}">Comment text</p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="order-actions-detail" th:if="${order.status.name() == 'PENDING'}">
+                <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="inline-form"
+                    onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    <input type="hidden" name="userId" th:value="${order.user.id}">
+                    <button type="submit" class="btn btn-danger">Cancel Order</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>
